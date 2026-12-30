@@ -10,10 +10,7 @@ permissions:
 
 jobs:
   test:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: rustup update stable && rustup default stable && rustup component add clippy rustfmt
@@ -27,7 +24,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: node plugins/kage/build-agents.mjs --check
 
-  # The release's Mac downloads are built on Linux. This runs them on real Macs.
+  # The release's Mac downloads are built on Linux. This runs the Intel one on a real Mac: GitHub's Apple silicon Macs are
+  # often not free.
   mac-build:
     runs-on: ubuntu-latest
     strategy:
@@ -49,7 +47,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15, target: aarch64-apple-darwin }
           - { os: macos-15-intel, target: x86_64-apple-darwin }
     runs-on: ${{ matrix.os }}
     steps:
