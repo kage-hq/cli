@@ -10,6 +10,7 @@ Tools marked **W** work in one workspace. They take `workspace`, which is needed
 | `show_sandbox` | none | Workspaces and services as they are now |
 | `add_workspace` | `name`, `packages` | Adds a workspace |
 | `start_workspace`, `stop_workspace` | `workspace` | Stopping ends its processes and keeps its files |
+| `remove_workspace` | `workspace`, `discard` | Deletes one that an agent added, for good. Set `discard` only if its work was pushed, or the person said that it isn't needed |
 | `add_service` | `name`, `image`, `ports`, `env` | Runs an image as a service |
 | `set_service_environment` | `service`, `env` | Sets the variables given, leaves the others, restarts the service |
 | `read_service_logs` | `service` | The last 50 lines |
@@ -41,7 +42,7 @@ Only for several agents at once. The `kage-team` skill explains how.
 
 | Tool | Who | What it does |
 | --- | --- | --- |
-| `start_job`, `end_job` | Orchestrator | Opens the job and gives a pass, or closes it and stops the workspaces it added |
+| `start_job`, `end_job` | Orchestrator | Opens the job and gives a pass, or closes it and deletes the workspaces it added, once their work was sent on |
 | `assign_task`, `cancel_task` | Orchestrator | Gives a workspace to one sub-agent, with a pass for it, or ends its task |
 | `show_job` | Orchestrator | The tasks and their reports |
 | `send_changes` | Orchestrator | Copies commits from one workspace to another |

@@ -72,7 +72,7 @@ Keep in mind:
 - `add_service` for what the code needs. Images that need a password to start get it in `env`: `POSTGRES_PASSWORD` for postgres, `MYSQL_ROOT_PASSWORD` for mysql, `MARIADB_ROOT_PASSWORD` for mariadb.
 - After adding a service, call `show_sandbox` until it is `running`. If it is `failed`, read `read_service_logs`, then fix it with `set_service_environment`.
 
-Add only what the task needs, and tell the person what you added. There is no tool that deletes anything: when something should go, say so, and the person removes it on the sandbox's page.
+Add only what the task needs, and tell the person what you added. When its work is done and is somewhere else, delete a workspace you added with `remove_workspace`. Nothing else can be deleted with a tool: when something should go, say so, and the person removes it on the sandbox's page.
 
 ## Take care
 

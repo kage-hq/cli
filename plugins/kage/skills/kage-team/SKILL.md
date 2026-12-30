@@ -20,7 +20,7 @@ sandbox: blog-demo
 
 | | Orchestrator | Sub-agent |
 | --- | --- | --- |
-| Add, start and stop workspaces | Yes | No |
+| Add, start and stop workspaces, and delete the ones the team added | Yes | No |
 | Add and change services, intercept them | Yes | No |
 | Read files and process output in a workspace | Any workspace | Its own |
 | Change files and run commands in a workspace | **No** | Its own |
@@ -58,7 +58,7 @@ Use one when the work has two or more parts that change different files and are 
 
 ### 1. Plan
 
-1. `show_sandbox`, then read the code with `read_files`, `find_files` and `search_files`. If it isn't in the sandbox yet, a builder gets it first.
+1. `show_sandbox`, then read the code with `read_files`, `find_files` and `search_files`. If it isn't in the sandbox yet, a builder gets it first. In a new project, tell every builder to make the same first commit: the same files, author and date.
 2. Split the work into parts that change different files.
 3. Write the contract for every place where two parts meet: the route, the fields, the errors. Do it before anyone starts.
 4. Tell the person the plan in a few lines. Ask first if it adds a lot to the sandbox, or if the request leaves a real choice open.
@@ -75,7 +75,7 @@ For each part: `assign_task`, then start a `kage-builder` with the pass and a co
 
 While they work:
 
-- Kage tells you on your next call when a message is waiting. Answer it: `read_messages`, `send_message`.
+- Kage tells you on your next call when a message is waiting. Answer it: `read_messages`, `send_message`. With nothing else to do, wait for one with `read_messages` and `wait_ms`.
 - When a builder's code runs and is to answer for a service, `intercept_service`. Only you do that. A service goes to one workspace at a time.
 - If a contract has to change, tell everyone it touches.
 - Read the code as it grows if you want to. Don't correct it: write to its builder.
@@ -90,7 +90,7 @@ While they work:
 
 ### 5. Combine
 
-1. `send_changes` from each builder's workspace to the integrator's, with the commit they started from.
+1. `send_changes` from each builder's workspace to the integrator's, with the commit they started from. Kage then counts that work as safe. If the answer says that something isn't committed, have it committed and send again.
 2. Assign a `kage-integrator` there, and tell it the order.
 3. Intercept the services with the combined code if the person wants to see it, and try it with a tester.
 
@@ -98,8 +98,8 @@ While they work:
 
 1. `end_intercept` for every intercept the team made. Until then the service itself is paused.
 2. `stop_workspace` for any that was told to keep running and isn't needed.
-3. `end_job`. It stops the workspaces the job added or started, and leaves the person's own alone.
-4. Tell the person what works, what was checked, what isn't done, where the branch is, and which workspaces were added. Only they can delete those.
+3. `end_job`. It deletes the workspaces the job added once their work was sent on, and leaves the person's own alone. It keeps, stopped, any that holds work which is nowhere else, such as the integrator's. Name others to keep in `keep`.
+4. Tell the person what works, what was checked, what isn't done, and which workspace the branch is in. When they have pushed it or don't need it, delete that workspace too, with `remove_workspace`.
 
 ## Rules
 

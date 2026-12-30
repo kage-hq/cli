@@ -21,4 +21,4 @@ An unknown tag answers 200 with an empty list.
 
 **Combine.** `send_changes` copies both parts to `main`. A `kage-integrator` there makes `team/tags`, brings in `api-dev` and then `web-dev`, and runs the tests after each.
 
-**Close.** `end_intercept` for `api`. `end_job` stops `api-dev` and `web-dev`, and leaves `main` running, because the person had it open before. The orchestrator tells the person what was done and checked, that the branch `team/tags` is in `main`, and that `api-dev` and `web-dev` can be deleted. The sandbox goes to sleep by itself.
+**Close.** `end_intercept` for `api`. `end_job` deletes `api-dev` and `web-dev`, because their work was sent on, and leaves `main` running, because the person had it open before. The orchestrator tells the person what was done and checked, that the branch `team/tags` is in `main`, and that `api-dev` and `web-dev` can be deleted. The sandbox goes to sleep by itself.
