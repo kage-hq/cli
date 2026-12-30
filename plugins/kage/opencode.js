@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-/** Adds the two skills, the four agents and, when a sandbox is named, its MCP server. What the person set themselves wins. */
+/** Adds the two skills, the four agents and the connection to a sandbox: the one named, or the one chosen at sign-in. What the person set themselves wins. */
 export default async function kage(_input, options = {}) {
   return {
     config: async (cfg) => {
@@ -23,7 +23,8 @@ export default async function kage(_input, options = {}) {
         ];
       });
       cfg.agent = { ...Object.fromEntries(agents), ...cfg.agent };
-      if (options.sandbox) cfg.mcp = { kage: { type: "local", command: ["kage", "mcp", options.sandbox] }, ...cfg.mcp };
+      const url = `https://dev.usekage.dev/mcp${options.sandbox ? `/${options.sandbox}` : ""}`;
+      cfg.mcp = { kage: { type: "remote", url }, ...cfg.mcp };
     },
   };
 }

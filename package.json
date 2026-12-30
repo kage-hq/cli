@@ -1,6 +1,6 @@
 {
   "name": "opencode-kage",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Work in a Kage sandbox from OpenCode.",
   "private": true,
   "type": "module",

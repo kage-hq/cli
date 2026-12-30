@@ -1,6 +1,6 @@
 {
   "name": "kage",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Work in a Kage sandbox: its workspaces, services and intercepts, alone or with a team of agents.",
   "author": {
     "name": "KloudLite Labs",
@@ -18,9 +18,14 @@
   "interface": {
     "displayName": "Kage",
     "shortDescription": "Work in a Kage sandbox",
-    "longDescription": "Teaches Codex what a Kage sandbox holds, how to intercept a service, and how to run one agent per workspace. Connect the sandbox with: codex mcp add kage -- kage mcp <sandbox>",
+    "longDescription": "Connects Codex to one Kage sandbox, which you choose when you sign in. Teaches it what a sandbox holds, how to intercept a service, and how to run one agent per workspace.",
     "developerName": "KloudLite Labs",
     "category": "Coding",
     "websiteURL": "https://dev.usekage.dev"
+  },
+  "mcpServers": {
+    "kage": {
+      "url": "https://dev.usekage.dev/mcp"
+    }
   }
 }

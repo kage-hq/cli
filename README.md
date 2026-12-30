@@ -42,7 +42,9 @@ For Cursor and others, add this to the agent's MCP settings:
 
 ### Plugins
 
-The plugin connects a sandbox and teaches the agent how to use it: what a sandbox holds, how to intercept a service, and how to run a team: an orchestrator that controls the sandbox, and builders, a tester, reviewers and an integrator that each work in one workspace. Kage holds each to its part. Install the command and run `kage login` first.
+The plugin connects a sandbox and teaches the agent how to use it: what a sandbox holds, how to intercept a service, and how to run a team. An orchestrator controls the sandbox, and builders, a tester, reviewers and an integrator each work in one workspace. Kage holds each to its part.
+
+You sign in to Kage in the browser and choose the sandbox there. The `kage` command isn't needed.
 
 **Claude Code**
 
@@ -50,20 +52,19 @@ The plugin connects a sandbox and teaches the agent how to use it: what a sandbo
 /plugin install kage --marketplace kage-hq/cli
 ```
 
-It asks for the name of your sandbox.
+Then type `/mcp` and sign in.
 
 **Codex**
 
 ```sh
 codex plugin marketplace add kage-hq/cli
 codex plugin add kage@kage
-codex mcp add kage -- kage mcp blog-demo
 ```
 
 **OpenCode**, in `opencode.json`:
 
 ```json
-{ "plugin": [["opencode-kage@git+https://github.com/kage-hq/cli.git", { "sandbox": "blog-demo" }]] }
+{ "plugin": ["opencode-kage@git+https://github.com/kage-hq/cli.git"] }
 ```
 
 The skills are plain files in [`plugins/kage/skills`](plugins/kage/skills), so other agents can use them too.
