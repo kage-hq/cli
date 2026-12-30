@@ -12,7 +12,15 @@ export default async function kage(_input, options = {}) {
       const dir = join(here, "skills/kage-team/agents-opencode");
       const agents = readdirSync(dir).map((file) => {
         const [, head, ...body] = readFileSync(join(dir, file), "utf8").split(/^---$/m);
-        return [file.replace(/\.md$/, ""), { mode: "subagent", description: head.match(/^description: (.*)$/m)[1], prompt: body.join("---").trim() }];
+        return [
+          file.replace(/\.md$/, ""),
+          {
+            mode: "subagent",
+            description: JSON.parse(head.match(/^description: (.*)$/m)[1]),
+            permission: Object.fromEntries([...head.matchAll(/^  (\w+): deny$/gm)].map((m) => [m[1], "deny"])),
+            prompt: body.join("---").trim(),
+          },
+        ];
       });
       cfg.agent = { ...Object.fromEntries(agents), ...cfg.agent };
       if (options.sandbox) cfg.mcp = { kage: { type: "local", command: ["kage", "mcp", options.sandbox] }, ...cfg.mcp };

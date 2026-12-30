@@ -1,7 +1,7 @@
 {
   "name": "kage",
   "displayName": "Kage",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Work in a Kage sandbox: its workspaces, services and intercepts, alone or with a team of agents.",
   "author": {
     "name": "KloudLite Labs",
@@ -33,9 +33,9 @@
     }
   },
   "agents": [
-    "./skills/kage-team/agents/kage-scout.md",
     "./skills/kage-team/agents/kage-builder.md",
     "./skills/kage-team/agents/kage-tester.md",
-    "./skills/kage-team/agents/kage-reviewer.md"
+    "./skills/kage-team/agents/kage-reviewer.md",
+    "./skills/kage-team/agents/kage-integrator.md"
   ]
 }

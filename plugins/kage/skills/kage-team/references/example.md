@@ -2,43 +2,23 @@
 
 The person says: "Add tags to posts. I want to filter by them on the site."
 
-## Plan
-
-`show_sandbox` shows the services `web`, `api` and `db`, and the workspace `main` with the code of both.
-
-| Builder | Workspace | Owns | Done when |
-| --- | --- | --- | --- |
-| api | `api-dev` | `api` | Tests pass, and `/posts?tag=x` answers through the intercept |
-| web | `web-dev` | `web` | The page filters, using the real `api` |
-
-The contract, written first:
+**Plan.** `show_sandbox` shows the services `web`, `api` and `db`, and the workspace `main`. The orchestrator reads the code in `main` and splits the work: the API, and the page. It writes the contract:
 
 ```
-## posts by tag
 GET /posts?tag=<name>  200 [{id, title, tags: string[]}]
 An unknown tag answers 200 with an empty list.
 ```
 
-## Prepare
+**Prepare.** `start_job` gives it a pass. It adds the workspaces `api-dev`, with `go_1_23`, and `web-dev`, with `nodejs_22`.
 
-- `add_workspace` `api-dev` with `go_1_23`, and `web-dev` with `nodejs_22`.
-- Clone, and make the branches `team/api` and `team/web`.
-- Make the board in `main`.
+**Build.** It calls `assign_task` for both, and starts two `kage-builder` agents, each with its own pass and brief.
 
-## Work
+- `api-dev` writes to the orchestrator: "The route is up on port 3000." The orchestrator calls `intercept_service`, `api` to `api-dev`, 8080 to 3000, and tells `web-dev`.
+- `web-dev` was working with made-up data. On its next call Kage tells it that a message is waiting. It switches to `http://api:8080`, and finds that posts without tags answer `null` and not `[]`. It tells `api-dev`, which fixes it and adds a test.
+- `api-dev` calls `finish_task` with `keep_running`, because `web-dev` uses its code. `web-dev` finishes, and its workspace stops.
 
-Both builders start together, each with its brief. `web` builds against the contract with made-up data while `api` writes the real thing.
+**Check.** The orchestrator assigns a `kage-reviewer` to `web-dev`, which starts again. The reviewer finds that a tag with a space breaks the link. The orchestrator assigns the same workspace to the builder again, with a new pass and that one fault. It is fixed in a few minutes.
 
-`api` intercepts its service, 8080 to 3000, and tells `web`:
+**Combine.** `send_changes` copies both parts to `main`. A `kage-integrator` there makes `team/tags`, brings in `api-dev` and then `web-dev`, and runs the tests after each.
 
-```
-10:42 api-dev to web-dev: /posts?tag= is live on http://api:8080
-```
-
-`web` reads its inbox before its last step, drops the made-up data, and calls `http://api:8080`. It finds that posts without tags answer `null`, not `[]`, and says so in `inbox/api-dev.md`. `api` has already finished, so the orchestrator continues it with that message. It fixes it, adds a test, and reports again.
-
-## Put together
-
-A reviewer reads each branch. The one for `web` finds that a tag with a space in it breaks the link, so `web` is sent back and fixes it.
-
-The orchestrator then brings `team/api` and then `team/web` into `main`, and runs the tests after each. It tries the filter through `http://web`, ends both intercepts, and tells the person what was done, what was checked, and that `api-dev` and `web-dev` can be deleted.
+**Close.** `end_intercept` for `api`. `end_job` stops `api-dev` and `web-dev`, and leaves `main` running, because the person had it open before. The orchestrator tells the person what was done and checked, that the branch `team/tags` is in `main`, and that `api-dev` and `web-dev` can be deleted. The sandbox goes to sleep by itself.

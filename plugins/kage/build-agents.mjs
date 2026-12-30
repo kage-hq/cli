@@ -24,6 +24,10 @@ for (const file of readdirSync(join(root, "agents"))) {
   const get = (k) => head.match(new RegExp(`^${k}: (.*)$`, "m"))[1];
   if (body.includes('"""') || body.includes("\\")) throw new Error(`${file}: can't be written as TOML`);
   put(`agents-codex/${get("name")}.toml`, `name = "${get("name")}"\ndescription = ${JSON.stringify(get("description"))}\ndeveloper_instructions = """\n${body}\n"""\n`);
-  put(`agents-opencode/${get("name")}.md`, `---\ndescription: ${get("description")}\nmode: subagent\n---\n\n${body}\n`);
+  // Claude Code names an MCP tool mcp__plugin_kage_kage__add_workspace, OpenCode kage_add_workspace. Codex can't take tools
+  // from one agent, so there Kage's own refusal is what holds.
+  const own = { Bash: "bash", Write: "edit", Edit: "edit", NotebookEdit: "edit", Agent: "task" };
+  const denied = [...new Set(get("disallowedTools").split(", ").map((t) => own[t] ?? t.replace("mcp__plugin_kage_kage__", "kage_")))];
+  put(`agents-opencode/${get("name")}.md`, `---\ndescription: ${JSON.stringify(get("description"))}\nmode: subagent\npermission:\n${denied.map((t) => `  ${t}: deny\n`).join("")}---\n\n${body}\n`);
 }
 if (stale && process.argv.includes("--check")) process.exit(1);

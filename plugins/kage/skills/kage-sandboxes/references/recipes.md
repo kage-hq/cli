@@ -25,7 +25,8 @@ Workspaces don't share files. Use git, by pushing a branch from one and fetching
 | What you see | What to do |
 | --- | --- |
 | "Say which workspace" | Pass `workspace` |
-| "is stopped" | `start_sandbox`, or `start_workspace` for one workspace |
+| "is stopped" | `start_workspace` |
+| "A team of agents is working in this sandbox" | Send your `pass`. If you have none, you aren't part of that team: tell the person |
 | The first call is slow | The sandbox was idle and is waking. Wait, don't start over |
 | A service is `failed` | `read_service_logs`, then `set_service_environment`, or a different image or port |
 | Connection refused to a service | Check its `state` and port in `show_sandbox`, and use its name, not `localhost` |

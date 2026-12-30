@@ -7,7 +7,6 @@ Tools marked **W** work in one workspace. They take `workspace`, which is needed
 | Tool | Arguments | What it does |
 | --- | --- | --- |
 | `show_sandbox` | none | Workspaces and services as they are now |
-| `start_sandbox` | none | Starts a stopped or idle sandbox |
 | `add_workspace` | `name`, `packages` | Adds a workspace |
 | `start_workspace`, `stop_workspace` | `workspace` | Stopping ends its processes and keeps its files |
 | `add_service` | `name`, `image`, `ports`, `env` | Runs an image as a service |
@@ -18,7 +17,7 @@ Tools marked **W** work in one workspace. They take `workspace`, which is needed
 
 In `show_sandbox`:
 
-- `status`: `running`, `starting`, `idle` (wakes when you use a workspace, or with `start_sandbox`), `stopped` (use `start_sandbox`) or `failed`.
+- `status`: `running`, `starting`, `idle` or `stopped` (both wake when you use a tool) or `failed`.
 - A workspace with `stopped: true` needs `start_workspace`. `intercepting` names the service it answers for.
 - A service's `state` is `starting`, `running` or `failed`, and `problem` says why. `requests_go_to` names the workspace that intercepts it.
 
@@ -34,6 +33,21 @@ In `show_sandbox`:
 | `stop_process` | `id` | Stops it and everything it started |
 
 A process id belongs to the workspace it was started in. One call waits 55 seconds at most. Use `tail` or `quiet` for noisy commands.
+
+## A team of agents
+
+Only for several agents at once. The `kage-team` skill explains how.
+
+| Tool | Who | What it does |
+| --- | --- | --- |
+| `start_job`, `end_job` | Orchestrator | Opens the job and gives a pass, or closes it and stops the workspaces it added |
+| `assign_task`, `cancel_task` | Orchestrator | Gives a workspace to one sub-agent, with a pass for it, or ends its task |
+| `show_job` | Orchestrator | The tasks and their reports |
+| `send_changes` | Orchestrator | Copies commits from one workspace to another |
+| `send_message`, `read_messages` | Both | Messages between agents |
+| `finish_task` | Sub-agent | Reports, closes, and stops its workspace |
+
+If you were given a pass, send it as `pass` on every call.
 
 ## Files (W)
 
