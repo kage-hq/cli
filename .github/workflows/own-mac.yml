@@ -9,7 +9,11 @@ permissions:
 
 jobs:
   hello:
-    runs-on: [self-hosted, macOS]
+    strategy:
+      fail-fast: false
+      matrix:
+        labels: [[self-hosted, macOS], [self-hosted]]
+    runs-on: ${{ matrix.labels }}
     timeout-minutes: 5
     steps:
       - run: |
