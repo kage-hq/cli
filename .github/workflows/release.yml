@@ -52,22 +52,18 @@ jobs:
           name: kage-${{ matrix.target }}
           path: kage-${{ matrix.target }}.tar.gz
 
+  # Built on Linux, because GitHub's Macs are often not free. ci.yml runs the same builds on Macs.
   mac:
     needs: version
     if: needs.version.outputs.new == 'true'
     strategy:
       matrix:
-        include:
-          - { target: aarch64-apple-darwin, os: macos-latest }
-          - { target: x86_64-apple-darwin, os: macos-latest }
-    runs-on: ${{ matrix.os }}
+        target: [aarch64-apple-darwin, x86_64-apple-darwin]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: rustup update stable && rustup default stable && rustup target add ${{ matrix.target }}
-      - run: cargo test --locked --target ${{ matrix.target }}
-        # The Apple silicon runner has no Intel to run them on.
-        if: matrix.target != 'x86_64-apple-darwin'
-      - run: cargo build --locked --release --target ${{ matrix.target }}
+      - run: rustup update stable && rustup default stable
+      - run: .github/build-mac.sh ${{ matrix.target }}
       - run: tar -czf kage-${{ matrix.target }}.tar.gz -C target/${{ matrix.target }}/release kage
       - uses: actions/upload-artifact@v4
         with:
@@ -75,39 +71,17 @@ jobs:
           path: kage-${{ matrix.target }}.tar.gz
 
   publish:
-    needs: [version, linux]
+    needs: [version, linux, mac]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: kage-*-linux-musl
+          pattern: kage-*
           merge-multiple: true
       - run: sha256sum kage-*.tar.gz > SHA256SUMS && cat SHA256SUMS
       - env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
         run: gh release create "$TAG" kage-*.tar.gz SHA256SUMS --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "kage $TAG" --generate-notes
-
-  # GitHub can take a long time to find a Mac, so the Mac downloads join the release when they are built. Until then
-  # install.sh gives a Mac the version before.
-  publish-mac:
-    needs: [version, publish, mac]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: kage-*-apple-darwin
-          merge-multiple: true
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ needs.version.outputs.tag }}
-        run: |
-          gh release download "$TAG" --pattern SHA256SUMS
-          sha256sum kage-*-apple-darwin.tar.gz >> SHA256SUMS && cat SHA256SUMS
-          gh release upload "$TAG" kage-*-apple-darwin.tar.gz
-          gh release upload "$TAG" SHA256SUMS --clobber
