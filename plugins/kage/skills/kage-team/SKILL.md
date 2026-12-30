@@ -82,7 +82,7 @@ While they work:
 
 ### 4. Check
 
-1. A finished sub-agent has closed: its report is in `show_job`, its pass is dead and its workspace is stopped. One that others still use was told to keep running.
+1. A finished sub-agent has closed: its report is in `show_job`, its pass is dead and its workspace is stopped. To read its files yourself, use `start_workspace` first. One that others still use was told to keep running.
 2. When the parts are up, assign a tester.
 3. Assign a reviewer to a finished builder's workspace. `assign_task` starts it again.
 4. To send a part back, `assign_task` in the same workspace with what must be fixed. The files are still there. Continue the same sub-agent if your tool can, and give it the new pass.
