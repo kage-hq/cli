@@ -103,6 +103,7 @@ While they work:
 
 ## Rules
 
+- A job is for one sandbox. If the tools take `sandbox`, everyone passes that one on every call.
 - One agent in a workspace at a time, with one task.
 - Only you start agents.
 - A pass goes to its own agent, and nowhere else.

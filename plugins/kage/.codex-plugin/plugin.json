@@ -1,6 +1,6 @@
 {
   "name": "kage",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Work in a Kage sandbox: its workspaces, services and intercepts, alone or with a team of agents.",
   "author": {
     "name": "KloudLite Labs",
@@ -18,7 +18,7 @@
   "interface": {
     "displayName": "Kage",
     "shortDescription": "Work in a Kage sandbox",
-    "longDescription": "Connects Codex to one Kage sandbox, which you choose when you sign in. Teaches it what a sandbox holds, how to intercept a service, and how to run one agent per workspace.",
+    "longDescription": "Connects Codex to the Kage sandboxes you choose when you sign in. Teaches it what a sandbox holds, how to intercept a service, and how to run one agent per workspace.",
     "developerName": "KloudLite Labs",
     "category": "Coding",
     "websiteURL": "https://dev.usekage.dev"

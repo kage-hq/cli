@@ -34,9 +34,10 @@ sandbox: blog-demo
 
 ## Start every task like this
 
-1. Call `show_sandbox`. It says which workspaces and services exist, what is running, what has failed, and what is intercepted. Do this again whenever you come back after a while.
-2. Choose the workspace. If there is one, tools use it by themselves. If there are several, pass `workspace` on every call. If the person didn't say which, and it isn't obvious from the task, ask.
-3. Look before changing: `run_command` with `git status`, then `find_files` and `search_files`.
+1. If the tools take `sandbox`, this connection can use more than one. `list_sandboxes` shows which. Pass the one you are asked to work in on every call, stay in it, and ask if it isn't clear which. If the one you need isn't there, the person can add it from Connect MCP on its page in Kage.
+2. Call `show_sandbox`. It says which workspaces and services exist, what is running, what has failed, and what is intercepted. Do this again whenever you come back after a while.
+3. Choose the workspace. If there is one, tools use it by themselves. If there are several, pass `workspace` on every call. If the person didn't say which, and it isn't obvious from the task, ask.
+4. Look before changing: `run_command` with `git status`, then `find_files` and `search_files`.
 
 ## The normal way to work
 

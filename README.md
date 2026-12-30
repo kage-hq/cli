@@ -44,7 +44,7 @@ For Cursor and others, add this to the agent's MCP settings:
 
 The plugin connects a sandbox and teaches the agent how to use it: what a sandbox holds, how to intercept a service, and how to run a team. An orchestrator controls the sandbox, and builders, a tester, reviewers and an integrator each work in one workspace. Kage holds each to its part.
 
-You sign in to Kage in the browser and choose the sandbox there. The `kage` command isn't needed.
+You sign in to Kage in the browser and choose the sandboxes it can work in there. The `kage` command isn't needed.
 
 **Claude Code**
 

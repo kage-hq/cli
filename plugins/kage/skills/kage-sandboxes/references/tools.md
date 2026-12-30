@@ -6,6 +6,7 @@ Tools marked **W** work in one workspace. They take `workspace`, which is needed
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
+| `list_sandboxes` | none | The sandboxes this connection can use. Only on a connection that can hold several: every other tool then takes `sandbox` |
 | `show_sandbox` | none | Workspaces and services as they are now |
 | `add_workspace` | `name`, `packages` | Adds a workspace |
 | `start_workspace`, `stop_workspace` | `workspace` | Stopping ends its processes and keeps its files |
