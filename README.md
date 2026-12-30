@@ -42,7 +42,7 @@ For Cursor and others, add this to the agent's MCP settings:
 
 ### Plugins
 
-The plugin connects a sandbox and teaches the agent how to use it: what a sandbox holds, how to intercept a service, and how to run a team with one agent in each workspace. Install the command and run `kage login` first.
+The plugin connects a sandbox and teaches the agent how to use it: what a sandbox holds, how to intercept a service, and how to run a team: an orchestrator that starts a scout, builders, a tester and reviewers, with one builder in each workspace. Install the command and run `kage login` first.
 
 **Claude Code**
 

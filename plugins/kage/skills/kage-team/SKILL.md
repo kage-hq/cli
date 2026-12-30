@@ -1,6 +1,6 @@
 ---
 name: kage-team
-description: How to run several agents at once in one Kage sandbox, with an orchestrator on top and one sub-agent in each workspace, sharing contracts, messages and reports. Use it when work in a Kage sandbox splits into parts that can go on side by side, or when the person asks for sub-agents, a team, or parallel work there.
+description: How to run several agents at once in one Kage sandbox, with an orchestrator on top and one sub-agent in each workspace, with ready-made builder, tester, scout and reviewer agents, contracts, messages and reports. Use it when work in a Kage sandbox splits into parts that can go on side by side, or when the person asks for sub-agents, a team, or parallel work there.
 ---
 
 # Running a team of agents in a Kage sandbox
@@ -8,41 +8,70 @@ description: How to run several agents at once in one Kage sandbox, with an orch
 One agent, the orchestrator, plans the work, hands it out, and puts the results together. Each sub-agent works alone in one workspace. They all reach the same services, so they can try their parts together before anything is merged.
 
 ```
-orchestrator            plans, assigns, answers, combines
-├── worker: api-dev     owns the api service
-├── worker: web-dev     owns the web service
-└── worker: tests       owns no service, checks the whole
+orchestrator              you: plans, assigns, answers, combines
+├── builder in api-dev    owns the api service
+├── builder in web-dev    owns the web service
+├── tester in tests       tries the whole through the services
+└── reviewer              reads each branch before it is combined
         all of them reach db, redis, api and web by name
 ```
 
 Read the `kage-sandboxes` skill first. It explains the tools this one uses.
 
+## The agents
+
+| Agent | Purpose | How many | Changes code |
+| --- | --- | --- | --- |
+| Orchestrator | Plans, writes the contracts, starts the others, answers them, combines the results. This is you, not a sub-agent | One | Only when combining |
+| `kage-scout` | Reads the code and suggests how to split the work | One, before planning, if the code is large or new to you | No |
+| `kage-builder` | Finishes one part, in one workspace, and tries it in place of the running service | One for each part | Yes, its own part |
+| `kage-tester` | Tries the parts together and finds what breaks between them | One, when two parts can be used together | Only tests |
+| `kage-reviewer` | Judges a finished branch before it is combined | One for each branch | No |
+
+Two builders are a team. Add the tester when the parts talk to each other, and reviewers when a mistake would be costly. For a small change, check the branches yourself.
+
+Each agent's full instructions are in this skill, in the format your tool reads:
+
+- `agents/` for Claude Code
+- `agents-codex/` for Codex
+- `agents-opencode/` for OpenCode
+
+## Starting them
+
+You start the agents yourself, with your tool's own way of starting sub-agents. **Read the page for the tool you are running in before you plan**, because it decides how you can talk to them:
+
+- Claude Code: `references/claude-code.md`
+- Codex or ChatGPT: `references/codex.md`
+- OpenCode: `references/opencode.md`
+
+In another tool, start whatever sub-agent it offers, with the text of the agent's file at the top and the brief below it.
+
 ## When to use a team
 
-Use one when the work has two or more parts that can be described separately, and each is worth more than a few minutes. Otherwise work alone in one workspace: a team costs more, and needs its results combined.
+Use one when the work has two or more parts that can be described separately, and each is worth more than a few minutes of work. Otherwise work alone in one workspace: a team costs more, and needs its results combined.
 
 If you can't start sub-agents, do the same plan yourself, one workspace after another.
 
 ## The rules
 
-1. **One worker, one workspace.** Two agents never write in the same workspace.
+1. **One builder, one workspace.** Two agents never write in the same workspace.
 2. **One service, one owner.** Only its owner intercepts it, changes its environment or restarts it.
 3. **Contracts before code.** Where two parts meet, write down the route, the fields and the errors before either side starts.
-4. **The orchestrator owns the sandbox.** Only it adds workspaces and services. Workers ask.
-5. **Workers don't start more workers.**
+4. **The orchestrator owns the sandbox.** Only it adds workspaces and services. The others ask.
+5. **Only the orchestrator starts agents.**
 6. **Nobody reports what they haven't run.** A report says which checks ran and what they answered.
 
 ## The orchestrator's job
 
 ### 1. Look and plan
 
-Call `show_sandbox`, read the code, and split the work so that each part changes different files. For each part write down the goal, what is out of scope, the workspace, the service it owns, and the check that proves it is done. If the parts can't be separated, don't use a team.
+Call `show_sandbox`, read the code or send a scout, and split the work so that each part changes different files. For each part write down the goal, what is out of scope, the workspace, the service it owns, and the check that proves it is done. If the parts can't be separated, don't use a team.
 
-Start with two to four workers. Tell the person the plan in a few lines. Ask first if it adds a lot to the sandbox, or if the request leaves a real choice open.
+Start with two to four builders. Tell the person the plan in a few lines. Ask first if it adds a lot to the sandbox, or if the request leaves a real choice open.
 
 ### 2. Prepare
 
-- Add a workspace for each worker with `add_workspace`, named after the work, with the packages it needs. Leave workspaces that somebody already uses alone.
+- Add a workspace for each builder, and one for the tester, with `add_workspace`, named after the work, with the packages it needs. Leave workspaces that somebody already uses alone.
 - Get the same commit into each, with a branch for each: `git switch -c team/api`.
 - Check that every service is `running`.
 - Make the board in the workspace `main`, outside the project folder so it is never committed:
@@ -55,56 +84,30 @@ mkdir -p ~/team/inbox ~/team/reports && touch ~/team/contracts.md ~/team/log.md
 
 ### 3. Hand out the work
 
-Start all the workers whose work doesn't wait for another's, at the same time. If your tool offers the `kage-worker` agent, use it. A worker knows nothing of your conversation, so give it everything, in this form:
+Start all the builders whose part doesn't wait for another's, at the same time. An agent knows its purpose, but nothing of your conversation, so give each one a complete brief. `references/briefs.md` has one to fill in for every agent. A builder's says:
 
-```
-You are the worker for the workspace api-dev in the Kage sandbox blog-demo.
-Pass workspace: "api-dev" on every Kage tool call. Use "main" only for the board in ~/team.
-
-Goal: posts can be filtered by tag, GET /posts?tag=x
-Out of scope: the web page, the database schema
-Service you own: api, port 8080. Run yours on 3000.
-Branch: team/api
-Contracts: ~/team/contracts.md in main, section "posts by tag"
-Done when: npm test passes, and curl http://api:8080/posts?tag=x answers through your intercept
-Others: web-dev owns web. tests checks the whole.
-Follow the worker's part of the kage-team skill. End with the report.
-```
+- its sandbox, workspace, branch and starting commit
+- its goal, what is out of scope, and which files are its own
+- the service it owns, with the ports
+- the contracts, and who waits for it
+- the checks that prove it is done
+- what it may do, such as push
 
 ### 4. While they work
 
-- Read `~/team/log.md` and your own inbox, `~/team/inbox/orchestrator.md`, when a worker finishes or asks.
+- Read `~/team/log.md` and your own inbox, `~/team/inbox/orchestrator.md`, when an agent finishes or asks.
 - Answer questions in the asker's inbox. If a contract has to change, change `contracts.md` first, then tell everyone it touches.
-- A worker that has finished can't read its inbox. Continue it if your tool can, or start a new one with its report and the next step.
-- If a worker is stuck twice on the same thing, change the plan. Don't send it back with the same words.
+- An agent that has finished doesn't read its inbox. Send it back to work the way your tool's page says, so that it keeps what it knows.
+- When two parts can be used together, start the tester.
+- If an agent is stuck twice on the same thing, change the plan. Don't send it back with the same words.
 
 ### 5. Put it together
 
-1. Read each report, then check it yourself: look at the diff and run the check it names.
-2. Bring the branches together in `main`, one at a time, with the tests after each. Use the remote if the person allowed pushing. If not, take `git diff` from the worker's workspace and use `apply_patch` in `main`.
+1. Check each branch before you combine it: start a reviewer, or read the diff and run its check yourself. Send what must be fixed back to its builder.
+2. Bring the branches together in `main`, one at a time, with the tests after each. Use the remote if the person allowed pushing. If not, take `git diff` from the builder's workspace and use `apply_patch` in `main`.
 3. Try the whole through the services' names.
 4. End every intercept the team started, and stop processes it left running.
 5. Tell the person what works, what was checked, what isn't done, and which workspaces were added. Only they can delete those.
-
-## The worker's job
-
-1. Call `show_sandbox`, then read your contracts and your inbox on the board.
-2. Work only in your workspace, on your branch, on your goal.
-3. Write a line to the log when you start, when something others need is ready, and when you are blocked.
-4. Look at your inbox before each large step, and before you finish.
-5. Try your part for real. If you own a service, intercept it and call it by its name. Keep the intercept up if others need your version, and say so in the report.
-6. If you need something outside your part, ask on the board and go on with what doesn't depend on it. If nothing is left to do, finish with a report that says what you are waiting for.
-7. Commit on your branch. Don't push unless you were told you may.
-8. Put your report on the board, and end with the same report as your answer.
-
-```
-Status: done | blocked | partly done
-Workspace and branch: api-dev, team/api, commit 3f2a91c
-Changed: what, and in which files
-Checked: the commands you ran, and what they answered
-Left running: intercepts and processes
-Needs: questions, or changes to a contract
-```
 
 ## The board
 
@@ -115,7 +118,7 @@ Workspaces don't share files, so the board lives in `main`, and everyone reaches
 | `~/team/contracts.md` | Orchestrator only | Where the parts meet |
 | `~/team/log.md` | Everyone, added at the end | What happened, one line each |
 | `~/team/inbox/<name>.md` | Everyone but its owner | Messages to that agent |
-| `~/team/reports/<name>.md` | That worker only | Its last report |
+| `~/team/reports/<name>.md` | That agent only | Its last report |
 
 Always add at the end, so nobody overwrites anybody:
 

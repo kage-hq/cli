@@ -1,0 +1,41 @@
+# Starting the team in Claude Code
+
+You are the orchestrator. You start sub-agents with the `Agent` tool. They get the Kage tools from your session, so there is nothing to connect.
+
+## Which agents you have
+
+With the Kage plugin, the four agents are already there: `kage:kage-scout`, `kage:kage-builder`, `kage:kage-tester` and `kage:kage-reviewer`.
+
+If the `Agent` tool doesn't list them, create them. Copy the files from this skill's `agents/` folder into the project's `.claude/agents/`, as they are. Claude Code finds them within a few seconds, and they are then called `kage-builder` and so on, without `kage:`. If you may not write there, use `subagent_type: "general-purpose"` and put the text of the agent's file, below its `---` lines, at the top of the prompt.
+
+## Start them
+
+One `Agent` call for each builder, all in the same message, so that they work side by side:
+
+```
+Agent(
+  subagent_type: "kage:kage-builder",
+  name: "api-dev",
+  description: "Build tags in the api",
+  prompt: <the filled-in brief for api-dev>
+)
+Agent(
+  subagent_type: "kage:kage-builder",
+  name: "web-dev",
+  description: "Build the tag filter",
+  prompt: <the filled-in brief for web-dev>
+)
+```
+
+- `name` is the workspace's name, so that messages, reports and workspaces match.
+- They run in the background. Each report comes to you by itself, so don't check again and again. Go on with your own part, or finish your turn and wait.
+
+## Talk to them
+
+- To send an agent back to work, use `SendMessage` with its name in `to`. It still knows everything it did. Don't start a new one for the same part.
+- Agents write to each other on the board. A message there is read when the agent next looks, so use it for things that can wait.
+- A sub-agent can't ask the person anything. It reports the question to you, and you ask.
+
+## A team that comes back
+
+If the project will use the same team again, and the person agrees, save one file for each part in `.claude/agents/`, such as `api-builder.md`: the text of `kage-builder`, followed by that part's workspace, service, ports and checks. Then a brief needs only the goal.

@@ -6,7 +6,7 @@ The person says: "Add tags to posts. I want to filter by them on the site."
 
 `show_sandbox` shows the services `web`, `api` and `db`, and the workspace `main` with the code of both.
 
-| Worker | Workspace | Owns | Done when |
+| Builder | Workspace | Owns | Done when |
 | --- | --- | --- | --- |
 | api | `api-dev` | `api` | Tests pass, and `/posts?tag=x` answers through the intercept |
 | web | `web-dev` | `web` | The page filters, using the real `api` |
@@ -27,7 +27,7 @@ An unknown tag answers 200 with an empty list.
 
 ## Work
 
-Both workers start together. `web` builds against the contract with made-up data while `api` writes the real thing.
+Both builders start together, each with its brief. `web` builds against the contract with made-up data while `api` writes the real thing.
 
 `api` intercepts its service, 8080 to 3000, and tells `web`:
 
@@ -39,4 +39,6 @@ Both workers start together. `web` builds against the contract with made-up data
 
 ## Put together
 
-The orchestrator reads both reports, brings `team/api` and then `team/web` into `main`, and runs the tests after each. It tries the filter through `http://web`, ends both intercepts, and tells the person what was done, what was checked, and that `api-dev` and `web-dev` can be deleted.
+A reviewer reads each branch. The one for `web` finds that a tag with a space in it breaks the link, so `web` is sent back and fixes it.
+
+The orchestrator then brings `team/api` and then `team/web` into `main`, and runs the tests after each. It tries the filter through `http://web`, ends both intercepts, and tells the person what was done, what was checked, and that `api-dev` and `web-dev` can be deleted.
