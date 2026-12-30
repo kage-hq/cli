@@ -40,6 +40,34 @@ For Cursor and others, add this to the agent's MCP settings:
 { "mcpServers": { "blog-demo": { "command": "kage", "args": ["mcp", "blog-demo"] } } }
 ```
 
+### Plugins
+
+The plugin connects a sandbox and teaches the agent how to use it: what a sandbox holds, how to intercept a service, and how to run a team with one agent in each workspace. Install the command and run `kage login` first.
+
+**Claude Code**
+
+```
+/plugin install kage --marketplace kage-hq/cli
+```
+
+It asks for the name of your sandbox.
+
+**Codex**
+
+```sh
+codex plugin marketplace add kage-hq/cli
+codex plugin add kage@kage
+codex mcp add kage -- kage mcp blog-demo
+```
+
+**OpenCode**, in `opencode.json`:
+
+```json
+{ "plugin": [["opencode-kage@git+https://github.com/kage-hq/cli.git", { "sandbox": "blog-demo" }]] }
+```
+
+The skills are plain files in [`plugins/kage/skills`](plugins/kage/skills), so other agents can use them too.
+
 ## What it changes on your computer
 
 - `~/.config/kage` holds this computer's key, readable only by you.

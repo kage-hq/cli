@@ -1,0 +1,8 @@
+{
+  "name": "kage",
+  "owner": { "name": "KloudLite Labs" },
+  "description": "Plugins for working in Kage sandboxes.",
+  "plugins": [
+    { "name": "kage", "source": "./plugins/kage", "description": "Work in a Kage sandbox, alone or with a team of agents.", "category": "development" }
+  ]
+}

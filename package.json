@@ -1,0 +1,10 @@
+{
+  "name": "opencode-kage",
+  "version": "0.1.0",
+  "description": "Work in a Kage sandbox from OpenCode.",
+  "private": true,
+  "type": "module",
+  "main": "./plugins/kage/opencode.js",
+  "exports": { ".": "./plugins/kage/opencode.js", "./server": "./plugins/kage/opencode.js" },
+  "files": ["plugins/kage"]
+}

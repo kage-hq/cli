@@ -1,0 +1,35 @@
+{
+  "name": "kage",
+  "displayName": "Kage",
+  "version": "0.1.0",
+  "description": "Work in a Kage sandbox: its workspaces, services and intercepts, alone or with a team of agents.",
+  "author": {
+    "name": "KloudLite Labs",
+    "url": "https://dev.usekage.dev"
+  },
+  "homepage": "https://dev.usekage.dev/docs/connect-an-agent",
+  "repository": "https://github.com/kage-hq/cli",
+  "keywords": [
+    "sandbox",
+    "mcp",
+    "workspaces",
+    "agents"
+  ],
+  "userConfig": {
+    "sandbox": {
+      "type": "string",
+      "title": "Sandbox",
+      "description": "The name of the Kage sandbox to work in, such as blog-demo. Sign in once with kage login first.",
+      "required": true
+    }
+  },
+  "mcpServers": {
+    "kage": {
+      "command": "kage",
+      "args": [
+        "mcp",
+        "${user_config.sandbox}"
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+# The Kage tools
+
+Tools marked **W** work in one workspace. They take `workspace`, which is needed when the sandbox has more than one.
+
+## The sandbox
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `show_sandbox` | none | Workspaces and services as they are now |
+| `start_sandbox` | none | Starts a stopped or idle sandbox |
+| `add_workspace` | `name`, `packages` | Adds a workspace |
+| `start_workspace`, `stop_workspace` | `workspace` | Stopping ends its processes and keeps its files |
+| `add_service` | `name`, `image`, `ports`, `env` | Runs an image as a service |
+| `set_service_environment` | `service`, `env` | Sets the variables given, leaves the others, restarts the service |
+| `read_service_logs` | `service` | The last 50 lines |
+| `intercept_service` | `service`, `workspace`, `ports` | Sends the service's requests to the workspace |
+| `end_intercept` | `service` | Gives them back |
+
+In `show_sandbox`:
+
+- `status`: `running`, `starting`, `idle` (wakes when you use a workspace, or with `start_sandbox`), `stopped` (use `start_sandbox`) or `failed`.
+- A workspace with `stopped: true` needs `start_workspace`. `intercepting` names the service it answers for.
+- A service's `state` is `starting`, `running` or `failed`, and `problem` says why. `requests_go_to` names the workspace that intercepts it.
+
+## Commands (W)
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `run_command` | `cmd`, `cwd`, `env`, `soft_ms`, `background`, `stdin`, `quiet`, `head`, `tail` | Runs a shell command |
+| `wait_for_process` | `id`, `timeout_ms` | Waits for it to finish. If `timed_out` is true, call again |
+| `read_process_output` | `id`, `since`, `since_err`, `head`, `tail` | Reads what it wrote. Pass back `next` and `next_err` to read on |
+| `list_processes` | none | What is running, and what finished lately |
+| `write_to_process` | `id`, `data` | Types into one started with `stdin: "open"`. End with a newline |
+| `stop_process` | `id` | Stops it and everything it started |
+
+A process id belongs to the workspace it was started in. One call waits 55 seconds at most. Use `tail` or `quiet` for noisy commands.
+
+## Files (W)
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `read_files` | `path` or `paths`, `offset`, `limit` | Reads text with line numbers, or shows an image |
+| `write_file` | `path`, `content` | Creates or replaces a whole file |
+| `edit_file` | `path`, `edits` | Replaces exact text. `old` must appear once, or set `replace_all` |
+| `apply_patch` | `diff`, `cwd` | Applies a unified diff, all of it or none |
+| `find_files` | `pattern`, `cwd` | Finds files by name |
+| `search_files` | `pattern`, `glob`, `mode`, `context`, `ignore_case`, `max` | Searches inside files |
+
+Paths are relative to the workspace's project folder. Files that git ignores are left out of `find_files` and `search_files`.
