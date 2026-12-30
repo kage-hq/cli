@@ -38,4 +38,4 @@ cargo build --release
 cargo test
 ```
 
-To release, set the version in `Cargo.toml`, commit, and push a tag such as `v0.1.0`.
+To release, raise the version in `Cargo.toml` on `main`.

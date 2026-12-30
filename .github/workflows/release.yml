@@ -1,16 +1,38 @@
-# A tag such as v0.1.0 builds kage for each kind of computer and publishes the downloads that
-# https://dev.usekage.dev/install.sh fetches.
+# When main has a version in Cargo.toml that isn't released yet, this builds kage for each kind of computer and publishes
+# the downloads that https://dev.usekage.dev/install.sh fetches.
 name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
 
 permissions:
   contents: read
 
+concurrency: release
+
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      new: ${{ steps.v.outputs.new }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          released="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name')"
+          if grep -qxF "$tag" <<< "$released"; then new=false; else new=true; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+          echo "$tag new=$new"
+
   build:
+    needs: version
+    if: needs.version.outputs.new == 'true'
     strategy:
       matrix:
         include:
@@ -22,8 +44,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Check the tag is this version
-        run: test "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)" = "$GITHUB_REF_NAME"
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y musl-tools
       - run: rustup update stable && rustup default stable && rustup target add ${{ matrix.target }}
@@ -38,7 +58,7 @@ jobs:
           path: kage-${{ matrix.target }}.tar.gz
 
   publish:
-    needs: build
+    needs: [version, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -49,4 +69,5 @@ jobs:
       - run: sha256sum kage-*.tar.gz > SHA256SUMS && cat SHA256SUMS
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" kage-*.tar.gz SHA256SUMS --repo "$GITHUB_REPOSITORY" --verify-tag --title "kage $GITHUB_REF_NAME" --generate-notes
+          TAG: ${{ needs.version.outputs.tag }}
+        run: gh release create "$TAG" kage-*.tar.gz SHA256SUMS --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "kage $TAG" --generate-notes
