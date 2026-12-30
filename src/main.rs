@@ -3,12 +3,14 @@
 //! - `login`: signing in through the browser, so no key is ever typed or pasted.
 //! - `api`: Kage's API.
 //! - `config`: what is kept on this computer, readable only by its owner.
+//! - `mcp`: a workspace's tools, for agents.
 //! - `ssh`: the entry in the person's SSH settings that makes `<workspace>.<sandbox>.kage` a host.
 //! - `proxy`: what that entry runs, which carries SSH to the workspace.
 
 mod api;
 mod config;
 mod login;
+mod mcp;
 mod proxy;
 mod ssh;
 mod target;
@@ -46,6 +48,14 @@ enum Command {
     },
     /// Open a workspace in VS Code
     Code {
+        /// The workspace, such as blog-demo/web
+        target: Target,
+    },
+    /// Let an agent work in a workspace. The agent runs this itself.
+    #[command(
+        long_about = "Let an agent work in a workspace, through MCP over stdin and stdout. Add it to your agent, such as:\n\n  claude mcp add blog-demo-web -- kage mcp blog-demo/web"
+    )]
+    Mcp {
         /// The workspace, such as blog-demo/web
         target: Target,
     },
@@ -87,6 +97,11 @@ async fn run(command: Command) -> Result<()> {
             api::Client::signed_in()?;
             ssh::setup()?;
             ssh::open_in_vscode(&target)?;
+        }
+        Command::Mcp { target } => {
+            mcp::run(&target).await?;
+            // As with the proxy below: stdin's thread would keep the runtime from ending.
+            std::process::exit(0);
         }
         Command::Start { sandbox } => {
             target::check(&sandbox)?;

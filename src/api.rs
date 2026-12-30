@@ -62,13 +62,17 @@ pub fn http() -> Result<reqwest::Client> {
 
 /// Sends a request and reads the answer, or what Kage said went wrong.
 pub async fn send<T: DeserializeOwned>(req: reqwest::RequestBuilder) -> std::result::Result<T, Refused> {
+    send_within(req, Duration::from_secs(60)).await
+}
+
+async fn send_within<T: DeserializeOwned>(req: reqwest::RequestBuilder, limit: Duration) -> std::result::Result<T, Refused> {
     let offline = |e: reqwest::Error| Refused {
         status: None,
         code: "offline".into(),
         // Without the address: a link can carry its own proof.
         message: format!("couldn't reach Kage: {}", root(&e.without_url())),
     };
-    let res = req.timeout(Duration::from_secs(60)).send().await.map_err(offline)?;
+    let res = req.timeout(limit).send().await.map_err(offline)?;
     let status = res.status();
     let text = res.text().await.map_err(offline)?;
     if status.is_success() {
@@ -140,6 +144,13 @@ impl Client {
     pub async fn power(&self, sandbox: &str, what: &str) -> Result<()> {
         send::<serde_json::Value>(self.call(Method::POST, &format!("/sandboxes/{sandbox}/{what}"))).await?;
         Ok(())
+    }
+
+    /// Passes on an agent's message. A notification has no answer. A tool can take a minute, after a sandbox that takes
+    /// about as long to wake.
+    pub async fn mcp(&self, t: &Target, message: &serde_json::Value) -> std::result::Result<Option<serde_json::Value>, Refused> {
+        let req = self.call(Method::POST, &format!("/sandboxes/{}/workspaces/{}/mcp", t.sandbox, t.workspace)).json(message);
+        send_within(req, Duration::from_secs(180)).await
     }
 
     /// `again` marks a retry, so one connection is one line in the team's activity.
