@@ -57,7 +57,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: kage-${{ matrix.target }}
-      - run: tar -xzf kage-*.tar.gz && ./kage --version && codesign -dv ./kage || true
+      - run: tar -xzf kage-*.tar.gz && ./kage --version
       # Asking for a sign-in code needs HTTPS, and so the Mac's own certificates.
       - run: |
           ./kage login > said.txt 2>&1 & pid=$!
