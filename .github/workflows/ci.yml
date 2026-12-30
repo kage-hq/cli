@@ -26,3 +26,42 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node plugins/kage/build-agents.mjs --check
+
+  # The release's Mac downloads are built on Linux. This runs them on real Macs.
+  mac-build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: [aarch64-apple-darwin, x86_64-apple-darwin]
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - run: .github/build-mac.sh ${{ matrix.target }}
+      - run: tar -czf kage-${{ matrix.target }}.tar.gz -C target/${{ matrix.target }}/release kage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kage-${{ matrix.target }}
+          path: kage-${{ matrix.target }}.tar.gz
+
+  mac-run:
+    needs: mac-build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-14, target: aarch64-apple-darwin }
+          - { os: macos-15, target: aarch64-apple-darwin }
+          - { os: macos-15-intel, target: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kage-${{ matrix.target }}
+      - run: tar -xzf kage-*.tar.gz && ./kage --version && codesign -dv ./kage || true
+      # Asking for a sign-in code needs HTTPS, and so the Mac's own certificates.
+      - run: |
+          ./kage login > said.txt 2>&1 & pid=$!
+          for _ in $(seq 20); do grep -q "code=" said.txt && break; sleep 1; done
+          kill $pid || true
+          sed 's/code=.*/code=…/' said.txt
+          grep -q "code=" said.txt
