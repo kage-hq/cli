@@ -3,7 +3,7 @@
 //! - `login`: signing in through the browser, so no key is ever typed or pasted.
 //! - `api`: Kage's API.
 //! - `config`: what is kept on this computer, readable only by its owner.
-//! - `mcp`: a workspace's tools, for agents.
+//! - `mcp`: a sandbox's tools, for agents.
 //! - `ssh`: the entry in the person's SSH settings that makes `<workspace>.<sandbox>.kage` a host.
 //! - `proxy`: what that entry runs, which carries SSH to the workspace.
 
@@ -35,7 +35,7 @@ enum Command {
     Logout,
     /// Show which team this computer is signed in to
     Whoami,
-    /// List your team's sandboxes and their workspaces
+    /// List your sandboxes and their workspaces
     #[command(alias = "ls")]
     List,
     /// Open a shell in a workspace, or run a command in it
@@ -51,13 +51,13 @@ enum Command {
         /// The workspace, such as blog-demo/web
         target: Target,
     },
-    /// Let an agent work in a workspace. The agent runs this itself.
+    /// Let an agent work in a sandbox. The agent runs this itself.
     #[command(
-        long_about = "Let an agent work in a workspace, through MCP over stdin and stdout. Add it to your agent, such as:\n\n  claude mcp add blog-demo-web -- kage mcp blog-demo/web"
+        long_about = "Let an agent work in a sandbox and all its workspaces, through MCP over stdin and stdout. Add it to your agent, such as:\n\n  claude mcp add blog-demo -- kage mcp blog-demo"
     )]
     Mcp {
-        /// The workspace, such as blog-demo/web
-        target: Target,
+        /// The sandbox, such as blog-demo
+        sandbox: String,
     },
     /// Start a stopped sandbox
     Start { sandbox: String },
@@ -98,8 +98,12 @@ async fn run(command: Command) -> Result<()> {
             ssh::setup()?;
             ssh::open_in_vscode(&target)?;
         }
-        Command::Mcp { target } => {
-            mcp::run(&target).await?;
+        Command::Mcp { sandbox } => {
+            if let Some((name, _)) = sandbox.split_once('/') {
+                return Err(format!("an agent connects to the whole sandbox: kage mcp {name}"));
+            }
+            target::check(&sandbox)?;
+            mcp::run(sandbox).await?;
             // As with the proxy below: stdin's thread would keep the runtime from ending.
             std::process::exit(0);
         }

@@ -10,14 +10,13 @@ use tokio::task::JoinSet;
 
 use crate::Result;
 use crate::api::Client;
-use crate::target::Target;
 
-pub async fn run(t: &Target) -> Result<()> {
+pub async fn run(sandbox: String) -> Result<()> {
     let client = std::sync::Arc::new(Client::signed_in()?);
-    let t = std::sync::Arc::new(t.clone());
+    let sandbox = std::sync::Arc::new(sandbox);
     serve(tokio::io::stdin(), tokio::io::stdout(), move |m| {
-        let (client, t) = (client.clone(), t.clone());
-        async move { client.mcp(&t, &m).await.map_err(String::from) }
+        let (client, sandbox) = (client.clone(), sandbox.clone());
+        async move { client.mcp(&sandbox, &m).await.map_err(String::from) }
     })
     .await
 }

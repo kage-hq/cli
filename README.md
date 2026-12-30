@@ -11,11 +11,11 @@ For macOS and Linux.
 
 | Command | What it does |
 | --- | --- |
-| `kage list` | Your team's sandboxes and their workspaces |
+| `kage list` | Your sandboxes and their workspaces |
 | `kage code blog-demo/web` | Open a workspace in VS Code (needs the Remote - SSH extension) |
 | `kage ssh blog-demo/web` | Open a shell in a workspace |
 | `kage ssh blog-demo/web -- npm test` | Run a command in it |
-| `kage mcp blog-demo/web` | Let an agent work in a workspace, through MCP |
+| `kage mcp blog-demo` | Let an agent work in a sandbox, through MCP |
 | `kage start blog-demo`, `kage stop blog-demo` | Start or stop a sandbox |
 | `kage whoami`, `kage logout` | See or end this computer's sign-in |
 
@@ -27,17 +27,17 @@ scp notes.md web.blog-demo.kage:
 
 ## Agents
 
-`kage mcp` gives an agent tools to run commands and change files in one workspace. The agent starts it itself:
+`kage mcp` gives an agent tools to run commands and change files in any workspace of a sandbox. The agent starts it itself:
 
 ```sh
-claude mcp add blog-demo-web -- kage mcp blog-demo/web
-codex mcp add blog-demo-web -- kage mcp blog-demo/web
+claude mcp add blog-demo -- kage mcp blog-demo
+codex mcp add blog-demo -- kage mcp blog-demo
 ```
 
 For Cursor and others, add this to the agent's MCP settings:
 
 ```json
-{ "mcpServers": { "blog-demo-web": { "command": "kage", "args": ["mcp", "blog-demo/web"] } } }
+{ "mcpServers": { "blog-demo": { "command": "kage", "args": ["mcp", "blog-demo"] } } }
 ```
 
 ## What it changes on your computer

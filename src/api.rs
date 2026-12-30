@@ -148,8 +148,8 @@ impl Client {
 
     /// Passes on an agent's message. A notification has no answer. A tool can take a minute, after a sandbox that takes
     /// about as long to wake.
-    pub async fn mcp(&self, t: &Target, message: &serde_json::Value) -> std::result::Result<Option<serde_json::Value>, Refused> {
-        let req = self.call(Method::POST, &format!("/sandboxes/{}/workspaces/{}/mcp", t.sandbox, t.workspace)).json(message);
+    pub async fn mcp(&self, sandbox: &str, message: &serde_json::Value) -> std::result::Result<Option<serde_json::Value>, Refused> {
+        let req = self.call(Method::POST, &format!("/sandboxes/{sandbox}/mcp")).json(message);
         send_within(req, Duration::from_secs(180)).await
     }
 
