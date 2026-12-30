@@ -8,7 +8,7 @@ Tools marked **W** work in one workspace. They take `workspace`, which is needed
 | --- | --- | --- |
 | `list_sandboxes` | none | The sandboxes this connection can use. Only on a connection that can hold several: every other tool then takes `sandbox` |
 | `show_sandbox` | none | Workspaces and services as they are now |
-| `add_workspace` | `name`, `packages` | Adds a workspace |
+| `add_workspace` | `name`, `packages`, `copy_of` | Adds a workspace, empty or as a copy of another one |
 | `start_workspace`, `stop_workspace` | `workspace` | Stopping ends its processes and keeps its files |
 | `remove_workspace` | `workspace`, `discard` | Deletes one that an agent added, for good. Set `discard` only if its work was pushed, or the person said that it isn't needed |
 | `add_service` | `name`, `image`, `ports`, `env` | Runs an image as a service |

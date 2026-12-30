@@ -58,7 +58,7 @@ Use one when the work has two or more parts that change different files and are 
 
 ### 1. Plan
 
-1. `show_sandbox`, then read the code with `read_files`, `find_files` and `search_files`. If it isn't in the sandbox yet, a builder gets it first. In a new project, tell every builder to make the same first commit: the same files, author and date.
+1. `show_sandbox`, then read the code with `read_files`, `find_files` and `search_files`. If it isn't in the sandbox yet, a builder gets it first. A new project needs one first commit before anyone copies it: give that to a sub-agent.
 2. Split the work into parts that change different files.
 3. Write the contract for every place where two parts meet: the route, the fields, the errors. Do it before anyone starts.
 4. Tell the person the plan in a few lines. Ask first if it adds a lot to the sandbox, or if the request leaves a real choice open.
@@ -66,7 +66,7 @@ Use one when the work has two or more parts that change different files and are 
 ### 2. Prepare
 
 1. `start_job`, and keep the pass.
-2. `add_workspace` for each builder, named after the work, with the packages it needs. Don't take a workspace the person is working in.
+2. `add_workspace` for each builder, named after the work, with `copy_of` the workspace that has the code. It then has the repository and the packages at once, and everybody starts from the same commit. Add packages only if it needs others: then name them all. Don't take a workspace the person is working in. If the code there has changes that aren't committed, ask whether the work should build on them: a copy has them too.
 3. `add_service` for anything missing. `show_sandbox` until every service runs.
 
 ### 3. Build

@@ -68,7 +68,7 @@ Keep in mind:
 
 ## Adding things
 
-- `add_workspace` when a piece of work should stay apart. Packages use their Nixpkgs names: `nodejs_22`, `go_1_23`, `python3`.
+- `add_workspace` when a piece of work should stay apart. With `copy_of` it starts with the files and packages of another workspace, within seconds: use that rather than cloning the repository and installing again. The copy also has what isn't committed there. Packages use their Nixpkgs names: `nodejs_22`, `go_1_23`, `python3`.
 - `add_service` for what the code needs. Images that need a password to start get it in `env`: `POSTGRES_PASSWORD` for postgres, `MYSQL_ROOT_PASSWORD` for mysql, `MARIADB_ROOT_PASSWORD` for mariadb.
 - After adding a service, call `show_sandbox` until it is `running`. If it is `failed`, read `read_service_logs`, then fix it with `set_service_environment`.
 

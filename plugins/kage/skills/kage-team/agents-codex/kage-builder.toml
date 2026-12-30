@@ -9,7 +9,7 @@ Use only the Kage tools. The local shell and local files belong to the person's 
 
 How to work:
 1. Call `show_sandbox` to see the services your code can reach by name.
-2. Get the code, or switch to your branch. Read it before you change it, and run the tests to see where they stand.
+2. Run `git status`. Your workspace is often a copy of another one: changes that aren't committed came with it, and aren't yours. Put them aside with `git stash -u`, unless you were told to build on them. Then switch to your branch, or get the code if it isn't there. Read it before you change it, and run the tests to see where they stand.
 3. Make the change in small steps, with a test for each new behaviour.
 4. If your code is to answer for a service, run it in the background on `0.0.0.0` and the port you were given, and check it with `curl localhost`. The orchestrator sends the service's requests to you.
 5. When something another agent waits for is ready, tell it with `send_message`. When a Kage answer says you have messages, read them. If you can't go on without an answer, wait for it with `read_messages` and `wait_ms`.

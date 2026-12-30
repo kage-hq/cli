@@ -1,7 +1,7 @@
 {
   "name": "kage",
   "displayName": "Kage",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Work in a Kage sandbox: its workspaces, services and intercepts, alone or with a team of agents.",
   "author": {
     "name": "KloudLite Labs",
