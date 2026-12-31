@@ -153,9 +153,10 @@ impl Client {
         send_within(req, Duration::from_secs(180)).await
     }
 
-    /// `again` marks a retry, so one connection is one line in the team's activity.
-    pub async fn way_in(&self, t: &Target, again: bool) -> std::result::Result<Way, Refused> {
-        let again = if again { "?again=1" } else { "" };
-        send(self.call(Method::POST, &format!("/sandboxes/{}/workspaces/{}/ssh{again}", t.sandbox, t.workspace))).await
+    /// Starts the sandbox if it is stopped. `again` marks a retry while it does. `start` says that a person asked just
+    /// now, which also starts one that somebody has only just stopped.
+    pub async fn way_in(&self, t: &Target, again: bool, start: bool) -> std::result::Result<Way, Refused> {
+        let query: Vec<_> = [("again", again), ("start", start)].into_iter().filter(|q| q.1).map(|q| (q.0, "1")).collect();
+        send(self.call(Method::POST, &format!("/sandboxes/{}/workspaces/{}/ssh", t.sandbox, t.workspace)).query(&query)).await
     }
 }

@@ -13,6 +13,7 @@ const INCLUDE: &str = "Include kage_config";
 const NOTE: &str = "# Kage workspaces. `kage logout` removes this.";
 
 fn render(kage: &Path, known_hosts: &Path) -> Result<String> {
+    // ConnectTimeout covers a sandbox that has to start. VS Code goes by it too, where it would give up after 15 seconds.
     // ssh expands % in both values, and hands the command to a shell.
     let percent = |p: &Path| p.display().to_string().replace('%', "%%");
     let (kage, known_hosts) = (percent(kage), percent(known_hosts));
@@ -28,6 +29,7 @@ fn render(kage: &Path, known_hosts: &Path) -> Result<String> {
            StrictHostKeyChecking yes\n  \
            HostKeyAlgorithms ssh-ed25519\n  \
            PreferredAuthentications none\n  \
+           ConnectTimeout 120\n  \
            ServerAliveInterval 15\n  \
            ServerAliveCountMax 4\n"
     ))
@@ -88,7 +90,7 @@ pub fn remove() -> Result<()> {
 
 /// Becomes ssh, so its exit code and signals are the shell's own. Returns only if it couldn't.
 pub fn open(t: &Target, command: &[String]) -> String {
-    let e = Command::new("ssh").arg(t.host()).args(command).exec();
+    let e = Command::new("ssh").env(crate::proxy::ASKED, "1").arg(t.host()).args(command).exec();
     if e.kind() == std::io::ErrorKind::NotFound { "ssh isn't installed on this computer".into() } else { format!("couldn't run ssh: {e}") }
 }
 
@@ -97,7 +99,7 @@ pub fn open_in_vscode(t: &Target) -> Result<()> {
     // `code` is only there if the person added it to their PATH; VS Code's own links work without it.
     let opened = Command::new("code").args(["--remote", &remote, folder]).status().is_ok_and(|s| s.success())
         || open_url(&format!("vscode://vscode-remote/{remote}{folder}"));
-    if opened { Ok(()) } else { Err("couldn't open VS Code. Is it installed, with the Remote - SSH extension?".into()) }
+    if opened { Ok(()) } else { Err("couldn't open VS Code. Is it installed on this computer?".into()) }
 }
 
 /// Opens a link with whatever this computer uses for it, quietly: the caller has already printed what matters.

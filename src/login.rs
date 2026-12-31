@@ -1,6 +1,7 @@
 //! Signing in: this command shows a code and opens a page; someone signed in there checks the code and says yes; this
 //! command, which alone holds the secret behind that code, is given a key for this computer.
 
+use std::io::IsTerminal;
 use std::time::{Duration, Instant};
 
 use reqwest::StatusCode;
@@ -27,6 +28,18 @@ enum Polled {
     Denied,
     Expired,
     Approved { key: String, team: api::Named, email: String },
+}
+
+/// Signs in if nobody has on this computer, for a command that a person is waiting on.
+pub async fn first() -> Result<()> {
+    if config::load().is_ok() {
+        return Ok(());
+    }
+    if !std::io::stdin().is_terminal() {
+        return config::load().map(drop);
+    }
+    println!("This computer isn't signed in to Kage yet.\n");
+    login().await
 }
 
 pub async fn login() -> Result<()> {

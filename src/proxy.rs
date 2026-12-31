@@ -19,17 +19,24 @@ use crate::target::Target;
 const WAKE_WAIT: Duration = Duration::from_secs(90);
 const BETWEEN_TRIES: Duration = Duration::from_secs(2);
 const PING_EVERY: Duration = Duration::from_secs(30);
+/// Set by `kage ssh` for the proxy that ssh runs, which can't tell a person from an editor that reconnects.
+pub const ASKED: &str = "KAGE_ASKED";
 
 pub async fn run(t: &Target) -> Result<()> {
-    let ws = connect(&Client::signed_in()?, t).await?;
+    let ws = connect(&Client::signed_in()?, t, std::env::var_os(ASKED).is_some()).await?;
     pump(ws, tokio::io::stdin(), tokio::io::stdout()).await
 }
 
-async fn connect(client: &Client, t: &Target) -> Result<WebSocketStream<reqwest::Upgraded>> {
+/// Starts the workspace and waits until it can be reached. VS Code gives up on one that is still starting, and hides why.
+pub async fn wake(client: &Client, t: &Target) -> Result<()> {
+    connect(client, t, true).await.map(drop)
+}
+
+async fn connect(client: &Client, t: &Target, start: bool) -> Result<WebSocketStream<reqwest::Upgraded>> {
     let until = Instant::now() + WAKE_WAIT;
     let mut again = false;
     loop {
-        let refused = match client.way_in(t, again).await {
+        let refused = match client.way_in(t, again, start).await {
             Ok(way) => {
                 // Before any byte reaches ssh, which checks the server against this file.
                 config::pin_host_key(&t.host(), &way.host_key)?;
@@ -38,14 +45,15 @@ async fn connect(client: &Client, t: &Target) -> Result<WebSocketStream<reqwest:
                     Err(e) => e,
                 }
             }
-            Err(e) if e.code == "stopped" => return Err(format!("{0} is stopped. Start it with `kage start {0}`", t.sandbox)),
+            // Somebody stopped it, and this could be an editor connecting again by itself.
+            Err(e) if e.code == "stopped" => return Err(e.into()),
             Err(e) => e,
         };
         if !not_yet(&refused) || Instant::now() >= until {
             return Err(refused.into());
         }
         if !again {
-            eprintln!("Waiting for {} to be ready…", t.sandbox);
+            eprintln!("Starting {}…", t.sandbox);
         }
         again = true;
         tokio::time::sleep(BETWEEN_TRIES).await;

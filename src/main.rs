@@ -89,14 +89,16 @@ async fn run(command: Command) -> Result<()> {
         }
         Command::List => list(&api::Client::signed_in()?.sandboxes().await?),
         Command::Ssh { target, command } => {
-            api::Client::signed_in()?;
+            login::first().await?;
             ssh::setup()?;
             return Err(ssh::open(&target, &command));
         }
         Command::Code { target } => {
-            api::Client::signed_in()?;
+            login::first().await?;
             ssh::setup()?;
+            proxy::wake(&api::Client::signed_in()?, &target).await?;
             ssh::open_in_vscode(&target)?;
+            println!("Opening {}/{} in VS Code. It needs the Remote - SSH extension.", target.sandbox, target.workspace);
         }
         Command::Mcp { sandbox } => {
             if let Some((name, _)) = sandbox.split_once('/') {
