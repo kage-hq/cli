@@ -1,6 +1,7 @@
 //! What ssh runs to reach a workspace: asks Kage for a way in, then carries ssh's bytes over a WebSocket. Everything it
 //! has to say goes to stderr; stdout is ssh's.
 
+use std::io::IsTerminal;
 use std::time::{Duration, Instant};
 
 use futures_util::{SinkExt, StreamExt};
@@ -45,6 +46,10 @@ async fn connect(client: &Client, t: &Target, start: bool) -> Result<WebSocketSt
                     Err(e) => e,
                 }
             }
+            Err(e) if e.code == "failed" && start && restart_it(&e.message)? => {
+                client.power(&t.sandbox, "restart").await?;
+                Refused { status: Some(StatusCode::CONFLICT), ..e }
+            }
             // Somebody stopped it, and this could be an editor connecting again by itself.
             Err(e) if e.code == "stopped" => return Err(e.into()),
             Err(e) => e,
@@ -58,6 +63,18 @@ async fn connect(client: &Client, t: &Target, start: bool) -> Result<WebSocketSt
         again = true;
         tokio::time::sleep(BETWEEN_TRIES).await;
     }
+}
+
+/// Asks the person at the terminal. With nobody there the answer is no, and the message says what to do.
+fn restart_it(why: &str) -> Result<bool> {
+    if !std::io::stdin().is_terminal() {
+        return Ok(false);
+    }
+    // The sentence after the first one is how to restart it, which this is about to do.
+    eprint!("{}. Restart it now? [Y/n] ", why.split(". ").next().unwrap_or(why));
+    let mut answer = String::new();
+    std::io::stdin().read_line(&mut answer).map_err(|e| format!("couldn't read the answer: {e}"))?;
+    Ok(answer.ends_with('\n') && matches!(answer.trim().to_lowercase().as_str(), "" | "y" | "yes"))
 }
 
 /// Answers that mean "try again shortly": it is still starting, or something on the way is restarting.
